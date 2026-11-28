@@ -20,7 +20,7 @@ endif()
 
 add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../sdlemu" sdlemu)
 
-file(GLOB CBM_SOURCES "${ESP32CBM_DIR}/components/cbm/*.c")
+file(GLOB CBM_SOURCES CONFIGURE_DEPENDS "${ESP32CBM_DIR}/components/cbm/*.c")
 add_executable(sdlcbm
     src/main.c
     src/settings.c
