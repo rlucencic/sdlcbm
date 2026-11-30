@@ -174,7 +174,9 @@ C128).
 
 **Joystick**: the numeric keypad (8 4 6 2 and the diagonals, 5 or 0 fire)
 in port 2; F11 switches it to port 1. F12 makes the cursor keys the
-joystick as well, with Alt as fire.
+joystick as well, with Alt as fire. A gamepad is that joystick too, a second
+one the other port's (the d-pad or the left stick, any button fire; Start
+is RETURN, Back SPACE).
 
 ## How it works
 

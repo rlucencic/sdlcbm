@@ -123,7 +123,8 @@ static void screen_mode(emu_screen_t *mode)
  * cursor keys as on the C64 (left and up with SHIFT), F1-F8 (F2, F4, F6,
  * F8 with SHIFT). The numeric keypad is the joystick (8 4 6 2 and the
  * diagonals, 0 or 5 fire) in port 2 (F11 switches to 1); F12 makes the
- * cursor keys the joystick too (Alt: fire).
+ * cursor keys the joystick too (Alt: fire). Gamepads (the runtime's): pad
+ * 0 is that joystick too, pad 1 the other port's (any button fire).
  *
  * The C128's own keys (rows K0-K2): F9 ESC, F10 HELP, AltGr ALT, End LINE
  * FEED, Scroll Lock NO SCROLL, Caps Lock CAPS LOCK, Print Screen 40/80
@@ -199,7 +200,7 @@ static const struct {
 static uint8_t s_count[CBM_KEYS];       /* presses holding each key */
 static uint8_t s_held[256][2];          /* per HID usage: the keys it pressed (+1, 0 = none) */
 static uint8_t s_modifiers;
-static uint8_t s_joy_pad, s_joy_arrows;
+static uint8_t s_joy_pad, s_joy_arrows, s_joy_gamepads[EMU_PADS];
 static bool s_arrows_joystick;
 
 static void key_ref(uint8_t key, bool down)
@@ -233,10 +234,32 @@ static void press(uint8_t usage, const keymap_t *m, bool pressed)
     }
 }
 
+/* The keypad's port (settings.joystick) or the other: the keypad, the
+ * cursor keys and every gamepad but pad 1 in the first, pad 1 in the other
+ */
+static uint8_t joystick_bits(bool keypad_port)
+{
+    uint8_t b = keypad_port ? s_joy_pad | s_joy_arrows : 0;
+    for (int i = 0; i < EMU_PADS; i++) {
+        b |= (i == 1) != keypad_port ? s_joy_gamepads[i] : 0;
+    }
+    return b;
+}
+
 static void joystick_update(void)
 {
-    cbm_joystick(settings.joystick, s_joy_pad | s_joy_arrows);
-    cbm_joystick(3 - settings.joystick, 0);
+    cbm_joystick(settings.joystick, joystick_bits(true));
+    cbm_joystick(3 - settings.joystick, joystick_bits(false));
+}
+
+static void gamepad(int pad, const emu_pad_t *p)
+{
+    s_joy_gamepads[pad] = (uint8_t)((p->buttons & EMU_PAD_UP ? CBM_JOY_UP : 0) |
+                                    (p->buttons & EMU_PAD_DOWN ? CBM_JOY_DOWN : 0) |
+                                    (p->buttons & EMU_PAD_LEFT ? CBM_JOY_LEFT : 0) |
+                                    (p->buttons & EMU_PAD_RIGHT ? CBM_JOY_RIGHT : 0) |
+                                    (p->buttons & (EMU_PAD_FIRE | EMU_PAD_FIRE2) ? CBM_JOY_FIRE : 0));
+    joystick_update();
 }
 
 static bool keypad_joystick(uint8_t usage, bool pressed)
@@ -867,10 +890,11 @@ static void status(emu_json_t *j, int section)
                 "Caps Lock (%s), Print Screen 40/80 DISPLAY", c.caps_lock ? "on" : "off");
         }
         emu_json_row(j, "Keyboard", text);
-        uint8_t joy = s_joy_pad | s_joy_arrows;
+        uint8_t joy = joystick_bits(true);
         n = 0;
-        add(text, sizeof(text), &n, "Port %d: keypad (0, 5 fire)%s; F11 swaps ports, F12 the cursor keys",
-            settings.joystick, s_arrows_joystick ? " and cursor keys (Alt fire)" : "");
+        add(text, sizeof(text), &n, "Port %d: keypad (0, 5 fire)%s, gamepad 0; port %d: gamepad 1; F11 swaps "
+            "ports, F12 the cursor keys", settings.joystick, s_arrows_joystick ? ", cursor keys (Alt fire)" : "",
+            3 - settings.joystick);
         if (joy) {
             static const char *const dirs[5] = { "up", "down", "left", "right", "fire" };
             add(text, sizeof(text), &n, "; now:");
@@ -995,6 +1019,7 @@ static const emu_machine_t machine = {
     .audio_render = cbm_audio_render,
     .audio_pending = cbm_audio_pending,
     .hid_key = hid_key,
+    .gamepad = gamepad,
     .choices = choices,
     .choice_count = sizeof(choices) / sizeof(choices[0]),
     .disks = &disks,
