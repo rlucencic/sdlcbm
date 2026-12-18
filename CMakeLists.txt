@@ -6,7 +6,7 @@
 # The Commodore itself is esp32cbm's (../esp32cbm/components/cbm, platform
 # independent), the runtime sdlemu's (../sdlemu), the 6502 and the Z80
 # (the C128's) esp32emu's (../esp32emu): all four cloned side by side.
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.21)
 project(sdlcbm C)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -34,6 +34,7 @@ target_include_directories(sdlcbm PRIVATE
 target_compile_definitions(sdlcbm PRIVATE CONFIG_Z80_TIMING_TSTATES=1 CONFIG_Z80_READ_SPECIAL=1)
 sdlemu_add_cores(sdlcbm m6502 z80 diskspace)
 target_link_libraries(sdlcbm PRIVATE sdlemu)
-target_compile_options(sdlcbm PRIVATE -Wall -Wextra -Wno-unused-parameter)
+sdlemu_runtime_dlls(sdlcbm)
+sdlemu_warnings(sdlcbm)
 
 install(TARGETS sdlcbm)
