@@ -141,48 +141,72 @@ enum {
 };
 
 typedef struct {
-    uint8_t key, with;              /* with: NONE or K_LSHIFT */
+    uint8_t key, mod;               /* mod: MOD_PASS, MOD_PLAIN, MOD_SHIFT */
 } keymap_t;
 
-#define PLAIN(k)        { (k), NONE }
-#define SHIFTED(k)      { (k), K_LSHIFT }
+enum {
+    MOD_PASS = 0,                   /* leave physical Shift as held */
+    MOD_PLAIN,                      /* force both Shifts up */
+    MOD_SHIFT,                      /* force Left Shift down */
+};
+
+#define PASS(k)         { (k), MOD_PASS }
+#define PLAIN(k)        { (k), MOD_PLAIN }
+#define SHIFTED(k)      { (k), MOD_SHIFT }
 
 static const keymap_t usage_map[0x53] = {
-    [0x04] = PLAIN(K(1, 2)), [0x05] = PLAIN(K(3, 4)), [0x06] = PLAIN(K(2, 4)), [0x07] = PLAIN(K(2, 2)),   /* a b c d */
-    [0x08] = PLAIN(K(1, 6)), [0x09] = PLAIN(K(2, 5)), [0x0A] = PLAIN(K(3, 2)), [0x0B] = PLAIN(K(3, 5)),   /* e f g h */
-    [0x0C] = PLAIN(K(4, 1)), [0x0D] = PLAIN(K(4, 2)), [0x0E] = PLAIN(K(4, 5)), [0x0F] = PLAIN(K(5, 2)),   /* i j k l */
-    [0x10] = PLAIN(K(4, 4)), [0x11] = PLAIN(K(4, 7)), [0x12] = PLAIN(K(4, 6)), [0x13] = PLAIN(K(5, 1)),   /* m n o p */
-    [0x14] = PLAIN(K(7, 6)), [0x15] = PLAIN(K(2, 1)), [0x16] = PLAIN(K(1, 5)), [0x17] = PLAIN(K(2, 6)),   /* q r s t */
-    [0x18] = PLAIN(K(3, 6)), [0x19] = PLAIN(K(3, 7)), [0x1A] = PLAIN(K(1, 1)), [0x1B] = PLAIN(K(2, 7)),   /* u v w x */
-    [0x1C] = PLAIN(K(3, 1)), [0x1D] = PLAIN(K(1, 4)),                                                     /* y z */
-    [0x1E] = PLAIN(K(7, 0)), [0x1F] = PLAIN(K(7, 3)), [0x20] = PLAIN(K(1, 0)), [0x21] = PLAIN(K(1, 3)),   /* 1 2 3 4 */
-    [0x22] = PLAIN(K(2, 0)), [0x23] = PLAIN(K(2, 3)), [0x24] = PLAIN(K(3, 0)), [0x25] = PLAIN(K(3, 3)),   /* 5 6 7 8 */
-    [0x26] = PLAIN(K(4, 0)), [0x27] = PLAIN(K(4, 3)),                                                     /* 9 0 */
-    [0x28] = PLAIN(K_RETURN),
-    [0x29] = PLAIN(K_STOP),         /* Esc */
-    [0x2A] = PLAIN(K_DEL),          /* Backspace */
-    [0x2B] = PLAIN(K_CTRL),         /* Tab */
-    [0x2C] = PLAIN(K_SPACE),
-    [0x2D] = PLAIN(K(5, 0)),        /* - -> + */
-    [0x2E] = PLAIN(K(5, 3)),        /* = -> - */
-    [0x2F] = PLAIN(K(5, 6)),        /* [ -> @ */
-    [0x30] = PLAIN(K(6, 1)),        /* ] -> * */
+    [0x04] = PASS(K(1, 2)), [0x05] = PASS(K(3, 4)), [0x06] = PASS(K(2, 4)), [0x07] = PASS(K(2, 2)),     /* a b c d */
+    [0x08] = PASS(K(1, 6)), [0x09] = PASS(K(2, 5)), [0x0A] = PASS(K(3, 2)), [0x0B] = PASS(K(3, 5)),     /* e f g h */
+    [0x0C] = PASS(K(4, 1)), [0x0D] = PASS(K(4, 2)), [0x0E] = PASS(K(4, 5)), [0x0F] = PASS(K(5, 2)),     /* i j k l */
+    [0x10] = PASS(K(4, 4)), [0x11] = PASS(K(4, 7)), [0x12] = PASS(K(4, 6)), [0x13] = PASS(K(5, 1)),     /* m n o p */
+    [0x14] = PASS(K(7, 6)), [0x15] = PASS(K(2, 1)), [0x16] = PASS(K(1, 5)), [0x17] = PASS(K(2, 6)),     /* q r s t */
+    [0x18] = PASS(K(3, 6)), [0x19] = PASS(K(3, 7)), [0x1A] = PASS(K(1, 1)), [0x1B] = PASS(K(2, 7)),     /* u v w x */
+    [0x1C] = PASS(K(3, 1)), [0x1D] = PASS(K(1, 4)),                                                     /* y z */
+    [0x1E] = PASS(K(7, 0)), [0x1F] = PASS(K(7, 3)), [0x20] = PASS(K(1, 0)), [0x21] = PASS(K(1, 3)),     /* 1 2 3 4 */
+    [0x22] = PASS(K(2, 0)), [0x23] = PASS(K(2, 3)), [0x24] = PASS(K(3, 0)), [0x25] = PASS(K(3, 3)),     /* 5 6 7 8 */
+    [0x26] = PASS(K(4, 0)), [0x27] = PASS(K(4, 3)),                                                     /* 9 0 */
+    [0x28] = PASS(K_RETURN),
+    [0x29] = PASS(K_STOP),          /* Esc */
+    [0x2A] = PASS(K_DEL),           /* Backspace */
+    [0x2B] = PASS(K_CTRL),          /* Tab */
+    [0x2C] = PASS(K_SPACE),
+    [0x2D] = PLAIN(K(5, 3)),        /* - -> - */
+    [0x2E] = PLAIN(K(6, 5)),        /* = -> = */
+    [0x2F] = SHIFTED(K(5, 5)),      /* [ -> Shift+: ([) */
+    [0x30] = SHIFTED(K(6, 2)),      /* ] -> Shift+; (]) */
     [0x31] = PLAIN(K(6, 0)),        /* \ -> POUND */
-    [0x32] = PLAIN(K(6, 5)),        /* non-US # -> = */
-    [0x33] = PLAIN(K(5, 5)),        /* ; -> : */
-    [0x34] = PLAIN(K(6, 2)),        /* ' -> ; */
+    [0x32] = PLAIN(K(6, 0)),        /* non-US # -> POUND */
+    [0x33] = PLAIN(K(6, 2)),        /* ; -> ; */
+    [0x34] = SHIFTED(K(3, 0)),      /* ' -> Shift+7 (') */
     [0x35] = PLAIN(K(7, 1)),        /* ` -> <- */
-    [0x36] = PLAIN(K(5, 7)),        /* , */
-    [0x37] = PLAIN(K(5, 4)),        /* . */
-    [0x38] = PLAIN(K(6, 7)),        /* / */
-    [0x3A] = PLAIN(K_F1), [0x3B] = SHIFTED(K_F1), [0x3C] = PLAIN(K_F3), [0x3D] = SHIFTED(K_F3),
-    [0x3E] = PLAIN(K_F5), [0x3F] = SHIFTED(K_F5), [0x40] = PLAIN(K_F7), [0x41] = SHIFTED(K_F7),
+    [0x36] = PASS(K(5, 7)),         /* , (<) */
+    [0x37] = PASS(K(5, 4)),         /* . (>) */
+    [0x38] = PASS(K(6, 7)),         /* / (?) */
+    [0x3A] = PASS(K_F1), [0x3B] = SHIFTED(K_F1), [0x3C] = PASS(K_F3), [0x3D] = SHIFTED(K_F3),
+    [0x3E] = PASS(K_F5), [0x3F] = SHIFTED(K_F5), [0x40] = PASS(K_F7), [0x41] = SHIFTED(K_F7),
     [0x49] = SHIFTED(K_DEL),        /* Insert: INST */
-    [0x4A] = PLAIN(K_HOME),
-    [0x4B] = PLAIN(CBM_KEY_RESTORE),    /* Page Up */
-    [0x4C] = PLAIN(K_DEL),          /* Delete */
-    [0x4E] = PLAIN(K_UPARROW),      /* Page Down */
-    [0x4F] = PLAIN(K_RIGHT), [0x50] = SHIFTED(K_RIGHT), [0x51] = PLAIN(K_DOWN), [0x52] = SHIFTED(K_DOWN),
+    [0x4A] = PASS(K_HOME),
+    [0x4B] = PASS(CBM_KEY_RESTORE), /* Page Up */
+    [0x4C] = PASS(K_DEL),           /* Delete */
+    [0x4E] = PASS(K_UPARROW),       /* Page Down */
+    [0x4F] = PASS(K_RIGHT), [0x50] = SHIFTED(K_RIGHT), [0x51] = PASS(K_DOWN), [0x52] = SHIFTED(K_DOWN),
+};
+
+/* Shifted overrides for US/macOS layout (when Shift is held without C=) */
+static const keymap_t shifted_map[0x39] = {
+    [0x1F] = PLAIN(K(5, 6)),        /* @ (Shift+2) -> @ */
+    [0x23] = PLAIN(K_UPARROW),      /* ^ (Shift+6) -> up-arrow */
+    [0x24] = SHIFTED(K(2, 3)),      /* & (Shift+7) -> Shift+6 */
+    [0x25] = PLAIN(K(6, 1)),        /* * (Shift+8) -> * */
+    [0x26] = SHIFTED(K(3, 3)),      /* ( (Shift+9) -> Shift+8 */
+    [0x27] = SHIFTED(K(4, 0)),      /* ) (Shift+0) -> Shift+9 */
+    [0x2D] = PLAIN(K(7, 1)),        /* _ (Shift+-) -> <- */
+    [0x2E] = PLAIN(K(5, 0)),        /* + (Shift+=) -> + */
+    [0x2F] = SHIFTED(K(5, 5)),      /* { (Shift+[) -> [ */
+    [0x30] = SHIFTED(K(6, 2)),      /* } (Shift+]) -> ] */
+    [0x33] = PLAIN(K(5, 5)),        /* : (Shift+;) -> : */
+    [0x34] = SHIFTED(K(7, 3)),      /* " (Shift+') -> Shift+2 */
+    [0x35] = PLAIN(K_UPARROW),      /* ~ (Shift+`) -> up-arrow */
 };
 
 #define K128(k, col)    (64 + (k) * 8 + (col))
@@ -198,8 +222,10 @@ static const struct {
 };
 
 static uint8_t s_count[CBM_KEYS];       /* presses holding each key */
-static uint8_t s_held[256][2];          /* per HID usage: the keys it pressed (+1, 0 = none) */
+static uint8_t s_held[256][2];          /* per HID usage: key+1, mod */
 static uint8_t s_modifiers;
+static int s_force_shift, s_suppress_shift;
+static bool s_cur_lshift, s_cur_rshift;
 static uint8_t s_joy_pad, s_joy_arrows, s_joy_gamepads[EMU_PADS];
 static bool s_arrows_joystick;
 
@@ -216,21 +242,51 @@ static void key_ref(uint8_t key, bool down)
     }
 }
 
+static void sync_shifts(void)
+{
+    bool lshift = (s_force_shift > 0) || ((s_modifiers & (1u << 1)) && s_suppress_shift == 0);
+    bool rshift = ((s_modifiers & (1u << 5)) && s_suppress_shift == 0);
+    if (lshift != s_cur_lshift) {
+        s_cur_lshift = lshift;
+        key_ref(K_LSHIFT, lshift);
+    }
+    if (rshift != s_cur_rshift) {
+        s_cur_rshift = rshift;
+        key_ref(K_RSHIFT, rshift);
+    }
+}
+
 static void press(uint8_t usage, const keymap_t *m, bool pressed)
 {
     if (pressed) {
+        if (s_held[usage][0]) {
+            return;
+        }
         s_held[usage][0] = m->key + 1;
-        s_held[usage][1] = m->with == NONE ? 0 : m->with + 1;
-        key_ref(m->with, true);
+        s_held[usage][1] = m->mod;
+        if (m->mod == MOD_SHIFT) {
+            s_force_shift++;
+            sync_shifts();
+        } else if (m->mod == MOD_PLAIN) {
+            s_suppress_shift++;
+            sync_shifts();
+        }
         key_ref(m->key, true);
     } else {
-        if (s_held[usage][0]) {
-            key_ref(s_held[usage][0] - 1, false);
+        if (!s_held[usage][0]) {
+            return;
         }
-        if (s_held[usage][1]) {
-            key_ref(s_held[usage][1] - 1, false);
-        }
+        uint8_t key = s_held[usage][0] - 1;
+        uint8_t mod = s_held[usage][1];
         s_held[usage][0] = s_held[usage][1] = 0;
+        key_ref(key, false);
+        if (mod == MOD_SHIFT) {
+            s_force_shift--;
+            sync_shifts();
+        } else if (mod == MOD_PLAIN) {
+            s_suppress_shift--;
+            sync_shifts();
+        }
     }
 }
 
@@ -297,7 +353,9 @@ static void hid_key(uint8_t usage, bool pressed)
         }
         bool was = s_modifiers & (1u << bit);
         s_modifiers = pressed ? s_modifiers | (1u << bit) : s_modifiers & ~(1u << bit);
-        if (was != pressed) {
+        if (bit == 1 || bit == 5) {
+            sync_shifts();
+        } else if (was != pressed) {
             key_ref(key, pressed);
         }
         return;
@@ -305,7 +363,7 @@ static void hid_key(uint8_t usage, bool pressed)
     if (settings.model == CBM_MODEL_C128) {
         for (size_t i = 0; i < sizeof(c128_keys) / sizeof(c128_keys[0]); i++) {
             if (c128_keys[i].usage == usage) {
-                keymap_t m = PLAIN(c128_keys[i].key);
+                keymap_t m = PASS(c128_keys[i].key);
                 press(usage, &m, pressed);
                 return;
             }
@@ -339,17 +397,29 @@ static void hid_key(uint8_t usage, bool pressed)
     if (keypad_joystick(usage, pressed)) {
         return;
     }
-    if (usage == 0x58) {                /* keypad Enter */
-        press(usage, &usage_map[0x28], pressed);
+    if (!pressed) {
+        press(usage, NULL, false);
         return;
     }
-    if (usage == 0x64) {                /* non-US \ (ISO key left of Z): POUND */
-        press(usage, &usage_map[0x31], pressed);
+    if (usage == 0x58) {                /* keypad Enter */
+        press(usage, &usage_map[0x28], true);
+        return;
+    }
+    bool shift = (s_modifiers & ((1u << 1) | (1u << 5))) != 0;
+    bool cbm   = (s_modifiers & ((1u << 0) | (1u << 2) | (1u << 4) | (1u << 6))) != 0;
+    if (usage == 0x64) {                /* non-US ` / ~ (ISO key left of Z) */
+        keymap_t m = { shift ? K(6, 0) : K(7, 1), MOD_PLAIN };
+        press(usage, &m, true);
+        return;
+    }
+    if (shift && !cbm && usage < sizeof(shifted_map) / sizeof(shifted_map[0]) &&
+        (shifted_map[usage].key || shifted_map[usage].mod)) {
+        press(usage, &shifted_map[usage], true);
         return;
     }
     if (usage < sizeof(usage_map) / sizeof(usage_map[0]) &&
-        (usage_map[usage].key || usage_map[usage].with)) {
-        press(usage, &usage_map[usage], pressed);
+        (usage_map[usage].key || usage_map[usage].mod)) {
+        press(usage, &usage_map[usage], true);
     }
 }
 
