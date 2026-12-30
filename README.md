@@ -99,7 +99,7 @@ It belongs to the SDL desktop family of the ESP32 emulators:
 - **Setup screen** in the window, first thing at start and any time with Ctrl+Alt+M:
   model, the sound's volume, the drives and their images (insert, eject, new
   blank ones), Start / Back / Restart, Reset
-- **The Pi's keyboard and mouse**: keys by position, as the boards' Bluetooth keyboards;
+- **The Pi's keyboard and mouse**: symbolic US / Apple ISO keyboard mapping;
   a click in the window gives the mouse to the machine, Ctrl+Alt+G takes it back
 - **Web page** at `http://<the Pi>:8080/`: drop images (or ZIP files) onto it, insert
   them, make blank ones, and watch the machine and its drives live
@@ -166,15 +166,14 @@ C128 `c128basic.rom`, `c128kernal.rom`, `c128chargen.rom`, `c128c64.rom`,
 Images live in `~/sdlemu/cbm/`, settings in `~/.config/sdlemu/settings.ini`; the
 inserted images are remembered across starts. `build/sdlcbm --help` lists the options.
 
-**Keyboard**, by position as VICE maps a PC keyboard: the C64's keys where
-a PC has them (`` ` `` is ←, `-` is +, `=` is −, `[` is @, `]` is \*, `;` is :,
-`'` is ;, the ISO `#` key is =, `\` is £). Esc is RUN/STOP, Tab is CTRL,
-Ctrl and Alt are C=, Home is CLR/HOME, Page Up is RESTORE, Page Down is ↑,
-Insert is INST, Backspace and Delete are DEL; the cursor keys as on the C64
-(left and up with SHIFT), F1–F8 (F2, F4, F6, F8 with SHIFT). On the C128:
-F9 is ESC, F10 HELP, AltGr ALT, End LINE FEED, Scroll Lock NO SCROLL, Caps
-Lock CAPS LOCK and Print Screen 40/80 DISPLAY (the last two lock, as on the
-C128).
+**Keyboard**, symbolic (US / Apple ISO layout): letters, digits and
+punctuation type their matching C64/C128 character (`` ` `` is ←, `^` is ↑,
+`\` is £). Esc is RUN/STOP, Tab is CTRL, Ctrl and Alt are C=, Home is
+CLR/HOME, Page Up is RESTORE, Page Down is ↑, Insert is INST, Backspace and
+Delete are DEL; the cursor keys as on the C64 (left and up with SHIFT),
+F1–F8 (F2, F4, F6, F8 with SHIFT). On the C128: F9 is ESC, F10 HELP, AltGr
+ALT, End LINE FEED, Scroll Lock NO SCROLL, Caps Lock CAPS LOCK and Print
+Screen 40/80 DISPLAY (the last two lock, as on the C128).
 
 **Joystick**: the numeric keypad (8 4 6 2 and the diagonals, 5 or 0 fire)
 in port 2; F11 switches it to port 1. F12 makes the cursor keys the
