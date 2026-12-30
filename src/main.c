@@ -46,6 +46,7 @@ static void reserve_memory(void)
     }
     s_cfg.frame = calloc(CBM_SCREEN_WIDTH * CBM_SCREEN_HEIGHT, sizeof(uint16_t));
     s_cfg.vdc_frame = calloc(CBM_VDC_WIDTH * CBM_VDC_HEIGHT, sizeof(uint16_t));
+    s_cfg.reu = calloc(1, 2 * 1024 * 1024);
 }
 
 static void storage(bool sd_card)
@@ -73,6 +74,11 @@ static bool start(void)
     if (s_cfg.ram == NULL || s_cfg.frame == NULL) {
         emu_set_message("Not enough memory: see the log.");
         return false;
+    }
+    static const uint32_t reu_sizes[] = { 0, 512 * 1024, 2 * 1024 * 1024 };
+    s_cfg.reu_size = s_cfg.reu && settings.reu <= 2 ? reu_sizes[settings.reu] : 0;
+    if (s_cfg.reu_size) {
+        memset(s_cfg.reu, 0, s_cfg.reu_size);
     }
     cbm_model_t model = settings.model;
     s_cfg.model = model;
@@ -453,9 +459,25 @@ static void mouse_set(int i)
     settings_save();
 }
 
+static const char *const reu_names[] = { "Off", "512 KB", "2 MB", "" };
+
+static int reu_get(void)
+{
+    return settings.reu <= 2 ? settings.reu : 0;
+}
+
+static void reu_set(int i)
+{
+    if (i >= 0 && i <= 2) {
+        settings.reu = (uint8_t)i;
+        settings_save();
+    }
+}
+
 static const emu_choice_t choices[] = {
     { "Model", model_names, model_get, model_set, false },
     { "Mouse", mouse_names, mouse_get, mouse_set, true },
+    { "REU", reu_names, reu_get, reu_set, false },
 };
 
 /* ---- Drives: 8, 9, the cartridge, the program ---- */

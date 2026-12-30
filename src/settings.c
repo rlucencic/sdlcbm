@@ -13,6 +13,7 @@ void settings_load(void)
     settings.model = CBM_MODEL_C64;
     settings.joystick = 2;
     settings.mouse = 0;
+    settings.reu = 0;
 
     nvs_handle_t h;
     if (nvs_open(NAMESPACE, NVS_READONLY, &h) != ESP_OK) {
@@ -28,6 +29,9 @@ void settings_load(void)
     if (nvs_get_u8(h, "mouse", &u8) == ESP_OK && u8 <= 1) {
         settings.mouse = u8;
     }
+    if (nvs_get_u8(h, "reu", &u8) == ESP_OK && u8 <= 2) {
+        settings.reu = u8;
+    }
     nvs_close(h);
 }
 
@@ -41,6 +45,7 @@ void settings_save(void)
     nvs_set_u8(h, "model", settings.model);
     nvs_set_u8(h, "joystick", settings.joystick);
     nvs_set_u8(h, "mouse", settings.mouse);
+    nvs_set_u8(h, "reu", settings.reu);
     nvs_commit(h);
     nvs_close(h);
 }
