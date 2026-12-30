@@ -82,6 +82,7 @@ static bool start(void)
     }
     cbm_model_t model = settings.model;
     s_cfg.model = model;
+    s_cfg.ntsc = settings.ntsc != 0;
     static const rom_id_t c64[] = { ROM_C64_BASIC, ROM_C64_KERNAL, ROM_C64_CHARGEN };
     static const rom_id_t c128[] = { ROM_C128_BASIC, ROM_C128_KERNAL, ROM_C128_CHARGEN, ROM_C128_C64 };
     const rom_id_t *need = model == CBM_MODEL_C128 ? c128 : c64;
@@ -118,7 +119,7 @@ static void screen_mode(emu_screen_t *mode)
     cbm_screen_mode(&w, &h);
     mode->width = w;
     mode->height = h;
-    mode->hz = CBM_SCREEN_HZ;
+    mode->hz = cbm_screen_hz();
 }
 
 /* ---- Keyboard and joystick ----
@@ -474,8 +475,24 @@ static void reu_set(int i)
     }
 }
 
+static const char *const video_names[] = { "PAL (50 Hz)", "NTSC (60 Hz)", "" };
+
+static int video_get(void)
+{
+    return settings.ntsc ? 1 : 0;
+}
+
+static void video_set(int i)
+{
+    if (i == 0 || i == 1) {
+        settings.ntsc = (uint8_t)i;
+        settings_save();
+    }
+}
+
 static const emu_choice_t choices[] = {
     { "Model", model_names, model_get, model_set, false },
+    { "Video", video_names, video_get, video_set, false },
     { "Mouse", mouse_names, mouse_get, mouse_set, true },
     { "REU", reu_names, reu_get, reu_set, false },
 };
@@ -909,7 +926,7 @@ static void sound_row(emu_json_t *j, const cbm_chips_t *c)
         }
         unsigned freq = v[0] | (v[1] << 8), pw = v[2] | ((v[3] & 15) << 8);
         add(text, sizeof(text), &n, "; voice %d: %lu Hz %s", i + 1,
-            (unsigned long)(((uint64_t)freq * CBM_CLOCK_HZ + (1u << 23)) >> 24), waves[wave]);
+            (unsigned long)(((uint64_t)freq * cbm_clock_hz() + (1u << 23)) >> 24), waves[wave]);
         if (wave & 4) {
             add(text, sizeof(text), &n, " %u%%", pw * 100 / 4096);
         }
@@ -955,7 +972,7 @@ static void interrupts_row(emu_json_t *j, const cbm_chips_t *c)
             if (cr & 0x08) {
                 add(text, sizeof(text), &n, " once");
             } else if (phi2) {
-                unsigned long hz = (CBM_CLOCK_HZ + (latch + 1ul) / 2) / (latch + 1ul);
+                unsigned long hz = (cbm_clock_hz() + (latch + 1ul) / 2) / (latch + 1ul);
                 add(text, sizeof(text), &n, hz < 10000 ? " (%lu Hz)" : " (%lu kHz)", hz < 10000 ? hz : hz / 1000);
             }
             if (c->cia[i].imr & (1 << t)) {
