@@ -497,9 +497,9 @@ static const emu_choice_t choices[] = {
     { "REU", reu_names, reu_get, reu_set, false },
 };
 
-/* ---- Drives: 8, 9, the cartridge, the program ---- */
+/* ---- Drives: 8, 9, the cartridge, the program, the datasette ---- */
 
-enum { DRIVE_8, DRIVE_9, DRIVE_CART, DRIVE_PROGRAM, DRIVES };
+enum { DRIVE_8, DRIVE_9, DRIVE_CART, DRIVE_PROGRAM, DRIVE_TAPE, DRIVES };
 
 static bool has_ext(const char *name, const char *ext)
 {
@@ -517,6 +517,7 @@ static bool accepts(int drive, const char *name)
     switch (drive) {
     case DRIVE_CART: return has_ext(name, ".crt");
     case DRIVE_PROGRAM: return has_ext(name, ".prg") || has_ext(name, ".t64");
+    case DRIVE_TAPE: return has_ext(name, ".tap");
     default: return is_disk(name) && (settings.model == CBM_MODEL_C128 || !has_ext(name, ".d71"));
     }
 }
@@ -555,6 +556,8 @@ static bool insert(int drive, const char *path)
         }
         snprintf(s_program, sizeof(s_program), "%s", path);
         return true;
+    case DRIVE_TAPE:
+        return cbm_tape_insert(path);
     default:
         return cbm_disk_insert(drive, path);
     }
@@ -565,6 +568,7 @@ static void eject(int drive)
     switch (drive) {
     case DRIVE_CART: cbm_cart_eject(); break;
     case DRIVE_PROGRAM: s_program[0] = 0; break;
+    case DRIVE_TAPE: cbm_tape_eject(); break;
     default: cbm_disk_eject(drive); break;
     }
 }
@@ -574,6 +578,7 @@ static const char *path(int drive)
     switch (drive) {
     case DRIVE_CART: return cbm_cart_path();
     case DRIVE_PROGRAM: return s_program[0] ? s_program : NULL;
+    case DRIVE_TAPE: return cbm_tape_path();
     default: return cbm_disk_path(drive);
     }
 }
@@ -583,9 +588,9 @@ static bool write_protected(int drive)
     return drive > DRIVE_9 || cbm_disk_write_protected(drive);
 }
 
-static const char *const extensions[] = { ".d64", ".d71", ".g64", ".crt", ".prg", ".t64", NULL };
+static const char *const extensions[] = { ".d64", ".d71", ".g64", ".crt", ".prg", ".t64", ".tap", NULL };
 static const char *const cart_extensions[] = { ".crt", NULL };     /* in cbm/roms */
-static const char *const drive_names[] = { "8:", "9:", "Cartridge", "Program" };
+static const char *const drive_names[] = { "8:", "9:", "Cartridge", "Program", "Tape" };
 static const disks_size_t sizes[] = {
     { CBM_D64_BYTES, "170 KB 1541 disk (.D64)" },
     { CBM_D71_BYTES, "340 KB 1571 disk (.D71, C128)" },
@@ -595,8 +600,8 @@ static const disks_config_t disks = {
     .folder = "cbm",
     .extensions = extensions,
     .cart_extensions = cart_extensions,
-    .description = "Disks (.D64 .D71 .G64), cartridges, programs",    /* (fits the setup screen) */
-    .title = "Disks, cartridge and program",
+    .description = "Disks (.D64 .D71 .G64), tapes (.TAP), carts, PRGs",    /* (fits the setup screen) */
+    .title = "Disks, cartridge, program and tape",
     .button = "Disks",
     .nvs_namespace = "cbmdisks",
     .drives = DRIVES,
@@ -1052,6 +1057,7 @@ static void status(emu_json_t *j, int section)
     const char *cart = disks_name(DRIVE_CART);
     emu_json_drive(j, drive_names[DRIVE_CART], cart, true, false, 0, 0, cart ? cbm_cart_info() : NULL);
     emu_json_drive(j, drive_names[DRIVE_PROGRAM], disks_name(DRIVE_PROGRAM), true, false, 0, 0, NULL);
+    emu_json_drive(j, drive_names[DRIVE_TAPE], disks_name(DRIVE_TAPE), true, false, 0, 0, NULL);
 }
 
 /* ---- Console ---- */
