@@ -7,4 +7,4 @@
 - [x] Add datasette (`.tap`) support. (Done 2026-12-30: cycle-accurate `.TAP` v0/v1 pulse player driving CIA1 FLAG and CPU `$01` sense/motor in `esp32cbm`, exposed as `Tape` drive in `sdlcbm`.)
 - [ ] Add 1571 WD1770 MFM support for CP/M disks from other machines.
 - [x] Add NTSC timing option (Done 2026-12-30: `cbm_config_t.ntsc` in `esp32cbm` with 263 lines x 65 cycles, 1022727 Hz clock, 60 Hz frame rate, IEC drive clock ratio, and SID step; `Video` PAL/NTSC choice in `sdlcbm`).
-- [ ] Add richer SID filter model.
+- [x] Add richer SID filter model. (Done 2026-12-30: 2x oversampled Chamberlin SVF with selectable 8580 linear and 6581 non-linear S-curve + FET soft-clipping in `esp32cbm/sid.c`; live `SID` choice in `sdlcbm`.)

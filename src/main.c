@@ -110,6 +110,7 @@ static bool start(void)
     s_program_wait = s_program[0] ? 4 : 0;
     EMU_LOGI(TAG, "%s: %s", model_full[model], s_rom_text);
     cbm_mouse_enable(settings.mouse != 0);
+    cbm_sid_model(settings.sid);
     return true;
 }
 
@@ -490,9 +491,26 @@ static void video_set(int i)
     }
 }
 
+static const char *const sid_names[] = { "8580 (clean)", "6581 (warm)", "" };
+
+static int sid_get(void)
+{
+    return settings.sid ? 1 : 0;
+}
+
+static void sid_set(int i)
+{
+    if (i == 0 || i == 1) {
+        settings.sid = (uint8_t)i;
+        settings_save();
+        cbm_sid_model(settings.sid);
+    }
+}
+
 static const emu_choice_t choices[] = {
     { "Model", model_names, model_get, model_set, false },
     { "Video", video_names, video_get, video_set, false },
+    { "SID", sid_names, sid_get, sid_set, true },
     { "Mouse", mouse_names, mouse_get, mouse_set, true },
     { "REU", reu_names, reu_get, reu_set, false },
 };

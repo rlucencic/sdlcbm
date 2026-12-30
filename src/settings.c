@@ -15,6 +15,7 @@ void settings_load(void)
     settings.mouse = 0;
     settings.reu = 0;
     settings.ntsc = 0;
+    settings.sid = 0;
 
     nvs_handle_t h;
     if (nvs_open(NAMESPACE, NVS_READONLY, &h) != ESP_OK) {
@@ -36,6 +37,9 @@ void settings_load(void)
     if (nvs_get_u8(h, "ntsc", &u8) == ESP_OK && u8 <= 1) {
         settings.ntsc = u8;
     }
+    if (nvs_get_u8(h, "sid", &u8) == ESP_OK && u8 <= 1) {
+        settings.sid = u8;
+    }
     nvs_close(h);
 }
 
@@ -51,6 +55,7 @@ void settings_save(void)
     nvs_set_u8(h, "mouse", settings.mouse);
     nvs_set_u8(h, "reu", settings.reu);
     nvs_set_u8(h, "ntsc", settings.ntsc);
+    nvs_set_u8(h, "sid", settings.sid);
     nvs_commit(h);
     nvs_close(h);
 }
