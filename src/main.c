@@ -102,6 +102,7 @@ static bool start(void)
     /* a program in the slot goes in once BASIC is up */
     s_program_wait = s_program[0] ? 4 : 0;
     EMU_LOGI(TAG, "%s: %s", model_full[model], s_rom_text);
+    cbm_mouse_enable(settings.mouse != 0);
     return true;
 }
 
@@ -438,8 +439,23 @@ static void model_set(int i)
     }
 }
 
+static const char *const mouse_names[] = { "Off", "1351 (Port 1)", "" };
+
+static int mouse_get(void)
+{
+    return settings.mouse ? 1 : 0;
+}
+
+static void mouse_set(int i)
+{
+    settings.mouse = i ? 1 : 0;
+    cbm_mouse_enable(settings.mouse != 0);
+    settings_save();
+}
+
 static const emu_choice_t choices[] = {
     { "Model", model_names, model_get, model_set, false },
+    { "Mouse", mouse_names, mouse_get, mouse_set, true },
 };
 
 /* ---- Drives: 8, 9, the cartridge, the program ---- */
@@ -1093,6 +1109,7 @@ static const emu_machine_t machine = {
     .audio_render = cbm_audio_render,
     .audio_pending = cbm_audio_pending,
     .hid_key = hid_key,
+    .hid_mouse = cbm_mouse,
     .gamepad = gamepad,
     .choices = choices,
     .choice_count = sizeof(choices) / sizeof(choices[0]),
