@@ -525,9 +525,14 @@ static bool has_ext(const char *name, const char *ext)
     return n > e && strcasecmp(name + n - e, ext) == 0;
 }
 
+static bool is_mfm(const char *name)
+{
+    return has_ext(name, ".img") || has_ext(name, ".cpm") || has_ext(name, ".mfm");
+}
+
 static bool is_disk(const char *name)
 {
-    return has_ext(name, ".d64") || has_ext(name, ".d71") || has_ext(name, ".g64");
+    return has_ext(name, ".d64") || has_ext(name, ".d71") || has_ext(name, ".g64") || is_mfm(name);
 }
 
 static bool accepts(int drive, const char *name)
@@ -536,7 +541,7 @@ static bool accepts(int drive, const char *name)
     case DRIVE_CART: return has_ext(name, ".crt");
     case DRIVE_PROGRAM: return has_ext(name, ".prg") || has_ext(name, ".t64");
     case DRIVE_TAPE: return has_ext(name, ".tap");
-    default: return is_disk(name) && (settings.model == CBM_MODEL_C128 || !has_ext(name, ".d71"));
+    default: return is_disk(name) && (settings.model == CBM_MODEL_C128 || (!has_ext(name, ".d71") && !is_mfm(name)));
     }
 }
 
@@ -606,7 +611,9 @@ static bool write_protected(int drive)
     return drive > DRIVE_9 || cbm_disk_write_protected(drive);
 }
 
-static const char *const extensions[] = { ".d64", ".d71", ".g64", ".crt", ".prg", ".t64", ".tap", NULL };
+static const char *const extensions[] = {
+    ".d64", ".d71", ".g64", ".img", ".cpm", ".mfm", ".crt", ".prg", ".t64", ".tap", NULL
+};
 static const char *const cart_extensions[] = { ".crt", NULL };     /* in cbm/roms */
 static const char *const drive_names[] = { "8:", "9:", "Cartridge", "Program", "Tape" };
 static const disks_size_t sizes[] = {
